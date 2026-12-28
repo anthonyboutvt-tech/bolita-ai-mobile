@@ -1,0 +1,18 @@
+BOLITA AI MOBILE 2.1 - COMPILACION EN LA NUBE
+
+Este paquete está preparado para compilar el APK en GitHub Actions. No necesitas instalar Android Studio ni Android SDK en tu PC. GitHub ejecutará la compilación en un servidor con Android SDK.
+
+PASOS (necesitas una cuenta gratuita de GitHub):
+1. Entra en https://github.com y crea un repositorio nuevo. Puedes llamarlo bolita-ai-mobile.
+2. Extrae este ZIP en tu PC.
+3. Sube TODOS los archivos y carpetas que están dentro de BOLITA_AI_ANDROID_STUDIO al repositorio (no subas la carpeta exterior como un único archivo ZIP). Debe quedar el archivo build.gradle en la raíz del repositorio y la carpeta .github/workflows/build-apk.yml.
+4. En GitHub abre la pestaña Actions.
+5. Selecciona “Build BOLITA AI APK” y pulsa “Run workflow”.
+6. Espera a que termine con marca verde. Abre la ejecución y baja el artefacto “BOLITA-AI-MOBILE-2.1-APK”.
+7. Extrae el artefacto ZIP: dentro estará app-debug.apk. Pásalo al móvil e instálalo. Android puede pedir permiso para instalar desde el navegador/archivos.
+
+NOTAS:
+- Esta es una APK debug para pruebas, no una versión firmada para publicar.
+- El proyecto conserva los archivos HTML/CSS/JS de BOLITA AI MOBILE 2.1.
+- La importación automática desde Lottery Logs puede seguir limitada por CORS; convertir la web en APK no elimina esa restricción.
+- Si GitHub muestra un error, comparte el texto del error o una captura y lo corregimos.

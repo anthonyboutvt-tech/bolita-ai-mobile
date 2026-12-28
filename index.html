@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="BOLITA AI Mobile - análisis estadístico local de resultados.">
+  <title>BOLITA AI MOBILE</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-logo">B</div><div><b>BOLITA AI</b><small>ANÁLISIS ESTADÍSTICO GRATUITO</small></div></div>
+    <div class="connection-status" id="connectionStatus" role="status" aria-live="polite"><span class="connection-dot"></span><span id="connectionText">COMPROBANDO…</span></div>
+    <button class="square-btn" data-screen="configuracion" aria-label="Configuración">⚙</button>
+  </header>
+
+  <main>
+    <section class="screen active" id="inicio">
+      <div class="hero">
+        <div class="eyebrow">CENTRO DE CONTROL</div>
+        <h1>Bienvenido a<br><span>BOLITA AI</span></h1>
+        <p>Tu espacio para organizar resultados y estudiar tendencias históricas.</p>
+      </div>
+      <div class="section-title"><h2>Menú principal</h2><span id="homeCount" class="muted tiny">0 RESULTADOS</span></div>
+      <div class="cards-grid">
+        <button class="menu-card" data-screen="estadisticas"><i class="ico blue">▥</i><b>Estadísticas históricas</b><small>Frecuencias, atrasos y rankings</small></button>
+        <button class="menu-card" data-screen="analisis"><i class="ico purple">⌁</i><b>Análisis local avanzado</b><small>Transiciones y últimos resultados</small></button>
+        <button class="menu-card" data-screen="importar"><i class="ico yellow">⇩</i><b>Importar resultados</b><small>CSV, registro manual y consulta web</small></button>
+        <button class="menu-card" data-screen="fecha"><i class="ico pink">▦</i><b>Resultados por fecha</b><small>Consulta y charada cubana</small></button>
+        <button class="menu-card" data-screen="fuertes"><i class="ico orange">↗</i><b>Números fuertes</b><small>Ranking para el próximo día</small></button>
+        <button class="menu-card" data-screen="decenas"><i class="ico green">％</i><b>Decenas fuertes</b><small>Georgia, Florida y New York</small></button>
+        <button class="menu-card" data-screen="simulacion"><i class="ico purple">⚄</i><b>Simulación</b><small>Un millón de números aleatorios</small></button>
+        <button class="menu-card" data-screen="charada"><i class="ico cyan">✧</i><b>Charada cubana</b><small>Buscar e importar significados</small></button>
+      </div>
+      <div class="notice"><span class="notice-dot"></span><div><b>Modo local activo</b><p>Los datos se guardan en este dispositivo. Exporta copias CSV periódicamente para tener respaldo.</p></div></div>
+    </section>
+
+    <section class="screen" id="estadisticas">
+      <div class="page-head"><div class="eyebrow">HISTORIAL</div><h1>Estadísticas</h1><p>Resumen de todos los resultados guardados.</p></div>
+      <div class="stats-grid" id="statsSummary"></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Top 10 más frecuentes</h3><span class="muted tiny">POR APARICIONES</span></div>
+        <div id="topFrequent" class="result-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Top 10 menos frecuentes</h3></div>
+        <div id="topRare" class="result-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Top 10 más atrasados</h3></div>
+        <div id="topDelayed" class="result-list"></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>Números nunca registrados</h3></div><div id="neverNumbers" class="number-cloud"></div></div>
+    </section>
+
+    <section class="screen" id="analisis">
+      <div class="page-head"><div class="eyebrow">ANÁLISIS LOCAL GRATUITO</div><h1>Análisis avanzado</h1><p>Relaciones calculadas exclusivamente con tu historial.</p></div>
+      <div id="localAnalysis"></div>
+    </section>
+
+    <section class="screen" id="importar">
+      <div class="page-head"><div class="eyebrow">GESTIÓN DE DATOS</div><h1>Importar resultados</h1><p>Agrega sorteos al historial sin perder los registros existentes.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Importar archivo CSV</h3><span class="pill">RECOMENDADO</span></div>
+        <p class="help">Columnas necesarias: <code>fecha,numero</code>. También admite <code>origen</code> y <code>resultado_original</code>. Fechas: AAAA-MM-DD o DD/MM/AAAA. Números: 00–99.</p>
+        <label class="file-picker">Seleccionar CSV<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+        <div class="button-row"><button class="btn secondary" id="downloadTemplate">Descargar plantilla CSV</button><button class="btn secondary" id="exportCsv">Exportar historial</button></div>
+        <div id="csvMessage" class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Agregar resultado manual</h3></div>
+        <form id="manualForm" class="form-grid">
+          <label>Fecha<input type="date" id="manualDate" required></label>
+          <label>Número (00–99)<input type="text" id="manualNumber" inputmode="numeric" maxlength="2" placeholder="07" required></label>
+          <label>Estado<select id="manualState"><option>Florida</option><option>Georgia</option><option>New York</option><option>Otro</option></select></label>
+          <label>Juego / horario<input type="text" id="manualGame" placeholder="Pick 3 Midday"></label>
+          <label class="wide">Resultado original (opcional)<input type="text" id="manualOriginal" placeholder="Ej. 407"></label>
+          <button class="btn primary wide" type="submit">＋ Guardar resultado</button>
+        </form>
+        <div id="manualMessage" class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Importación desde Internet</h3><span class="pill warning">REQUIERE CONEXIÓN</span></div>
+        <p class="help">Se intentará leer Lottery Logs. Si el sitio bloquea la petición del navegador (CORS), la aplicación te avisará; en ese caso usa CSV o registro manual. La app nunca marcará como importados datos que no haya podido leer.</p>
+        <div class="state-checks">
+          <label><input type="checkbox" class="stateCheck" value="Florida" checked> Florida</label>
+          <label><input type="checkbox" class="stateCheck" value="Georgia" checked> Georgia</label>
+          <label><input type="checkbox" class="stateCheck" value="New York" checked> New York</label>
+        </div>
+        <button class="btn primary full" id="webImport">↻ Intentar importar últimos sorteos</button>
+        <div id="webMessage" class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Historial guardado</h3><span class="muted tiny" id="historyCount">0 registros</span></div>
+        <div class="toolbar"><input id="historySearch" type="search" placeholder="Buscar número, estado o fecha"><select id="historyState"><option value="">Todos los estados</option><option>Florida</option><option>Georgia</option><option>New York</option><option>Otro</option></select></div>
+        <div id="historyTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="fecha">
+      <div class="page-head"><div class="eyebrow">CONSULTA DIARIA</div><h1>Resultados por fecha</h1><p>Busca en tu historial y encuentra asociaciones de charada.</p></div>
+      <div class="panel">
+        <form id="dateForm" class="form-grid">
+          <label class="wide">Fecha a consultar<input type="date" id="queryDate" required></label>
+          <button class="btn primary wide" type="submit">Consultar historial</button>
+        </form>
+        <div id="dateResults"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Consulta en fuente web</h3></div>
+        <p class="help">La consulta externa puede estar limitada por CORS. Si falla, puedes importar un CSV con esa fecha y consultarla aquí.</p>
+        <button class="btn secondary full" id="dateWeb">Intentar consultar Lottery Logs</button>
+        <div id="dateWebMessage" class="feedback"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="fuertes">
+      <div class="page-head"><div class="eyebrow">RANKING HISTÓRICO</div><h1>Números fuertes</h1><p>Reproduce el método de ponderación de BOLITA AI 1.5.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Configuración del ranking</h3></div>
+        <label class="field">Cantidad de números<select id="rankingLimit"><option>10</option><option>15</option><option>20</option><option>30</option></select></label>
+        <button class="btn primary full" id="calculateRanking">Calcular ranking</button>
+        <div id="rankingResults"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="decenas">
+      <div class="page-head"><div class="eyebrow">GEORGIA · FLORIDA · NEW YORK</div><h1>Decenas fuertes</h1><p>Frecuencias observadas después de los últimos números de cada origen.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Análisis por estado</h3></div>
+        <div id="tensResults"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="simulacion">
+      <div class="page-head"><div class="eyebrow">EXPERIMENTO ALEATORIO</div><h1>Simulación</h1><p>Genera una muestra aleatoria independiente del historial.</p></div>
+      <div class="panel">
+        <label class="field">Cantidad de simulaciones<select id="simulationCount"><option value="100000">100.000</option><option value="250000">250.000</option><option value="500000">500.000</option><option value="1000000" selected>1.000.000</option></select></label>
+        <button class="btn primary full" id="runSimulation">▶ Ejecutar simulación</button>
+        <div class="progress" id="simProgress"><span></span></div>
+        <div id="simulationResults"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="charada">
+      <div class="page-head"><div class="eyebrow">TRADICIÓN CUBANA</div><h1>Charada cubana</h1><p>Consulta significados y administra tu tabla local.</p></div>
+      <div class="panel">
+        <div class="panel-head"><h3>Buscar significado</h3><span class="muted tiny" id="charadaCount">0 significados</span></div>
+        <input id="charadaSearch" class="search-input" type="search" placeholder="Escribe un número o significado">
+        <div id="charadaResults" class="result-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Importar tabla de charada</h3></div>
+        <p class="help">CSV con columnas <code>numero,significado</code>. Se aceptan números 1–100; el 100 se guarda como 00.</p>
+        <label class="file-picker">Seleccionar charada.csv<input type="file" id="charadaFile" accept=".csv,text/csv"></label>
+        <div class="button-row"><button class="btn secondary" id="exportCharada">Exportar charada</button><button class="btn secondary" id="clearCharada">Borrar tabla</button></div>
+        <div id="charadaMessage" class="feedback"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Agregar / editar significado</h3></div>
+        <form id="charadaForm" class="form-grid">
+          <label>Número<input id="charadaNumber" inputmode="numeric" maxlength="2" placeholder="00" required></label>
+          <label>Significado<input id="charadaMeaning" placeholder="Significado" required></label>
+          <button class="btn primary wide" type="submit">Guardar significado</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="informes">
+      <div class="page-head"><div class="eyebrow">EXPORTACIÓN</div><h1>Informes</h1><p>Guarda una copia de tus datos y resultados.</p></div>
+      <div class="panel">
+        <button class="btn primary full" id="downloadReport">Generar informe TXT</button>
+        <button class="btn secondary full spaced" id="exportAll">Exportar respaldo JSON</button>
+        <label class="file-picker spaced">Restaurar respaldo JSON<input type="file" id="restoreJson" accept=".json,application/json"></label>
+        <div id="reportMessage" class="feedback"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="configuracion">
+      <div class="page-head"><div class="eyebrow">PREFERENCIAS</div><h1>Configuración</h1><p>Controla y respalda los datos de la aplicación.</p></div>
+      <div class="panel setting-row"><div><b>Almacenamiento local</b><small>Los registros se guardan en este navegador.</small></div><span class="pill">ACTIVO</span></div>
+      <div class="panel setting-row"><div><b>Resultados guardados</b><small id="settingsCount">0 registros</small></div><button class="btn small secondary" data-screen="importar">Ver</button></div>
+      <div class="panel setting-row"><div><b>Informe y respaldos</b><small>Exporta CSV, TXT o JSON.</small></div><button class="btn small secondary" data-screen="informes">Abrir</button></div>
+      <div class="panel">
+        <h3>Zona de mantenimiento</h3>
+        <p class="help">Borrar el historial no elimina la tabla de charada. Esta acción no se puede deshacer; exporta un respaldo antes.</p>
+        <button class="btn danger full" id="clearHistory">Borrar todo el historial</button>
+      </div>
+      <p class="disclaimer">BOLITA AI analiza datos históricos. Sus índices y frecuencias no son probabilidades reales ni garantizan resultados futuros. En sorteos independientes, cada resultado mantiene las probabilidades definidas por las reglas oficiales.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="inicio"><span>⌂</span><small>Inicio</small></button>
+    <button class="nav-item" data-screen="estadisticas"><span>▥</span><small>Datos</small></button>
+    <button class="nav-item" data-screen="importar"><span>⇩</span><small>Importar</small></button>
+    <button class="nav-item" data-screen="fuertes"><span>↗</span><small>Ranking</small></button>
+    <button class="nav-item" data-screen="configuracion"><span>⚙</span><small>Ajustes</small></button>
+  </nav>
+  <div class="connection-banner" id="connectionBanner" role="status" aria-live="polite" hidden>● SIN CONEXIÓN A INTERNET. Los datos guardados siguen disponibles.</div>
+  <div class="connection-modal-backdrop" id="connectionModal" hidden>
+    <div class="connection-modal" role="alertdialog" aria-modal="true" aria-labelledby="connectionModalTitle">
+      <div class="connection-modal-icon" id="connectionModalIcon">●</div>
+      <h2 id="connectionModalTitle">Estado de conexión</h2>
+      <p id="connectionModalText"></p>
+      <button class="btn primary full" id="connectionModalClose" type="button">Continuar</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

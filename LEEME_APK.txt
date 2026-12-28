@@ -1,0 +1,24 @@
+BOLITA AI MOBILE 2.1 - PROYECTO ANDROID
+
+Este paquete contiene la aplicación web dentro de un proyecto Android nativo (WebView).
+No es todavía un APK compilado: para generar el APK hace falta Android SDK/Android Studio,
+que no está instalado en el entorno donde se preparó este paquete.
+
+REQUISITOS
+- Android Studio instalado en Windows.
+- Durante la primera sincronización, conexión a Internet para descargar Gradle/Android Gradle Plugin y Android SDK 35.
+
+PASOS
+1. Extrae esta carpeta en Windows.
+2. Abre Android Studio > Open y selecciona la carpeta BOLITA_AI_ANDROID_STUDIO.
+3. Espera a que termine Gradle Sync. Si solicita instalar Android SDK Platform 35, acepta.
+4. Para generar el APK: Build > Build Bundle(s) / APK(s) > Build APK(s).
+5. Android Studio mostrará una notificación con la opción Locate para encontrar app-debug.apk.
+6. Copia app-debug.apk al teléfono e instálalo. Puede que Android pida permitir instalar apps desde esa fuente.
+
+NOTAS
+- La app conserva los archivos HTML/CSS/JS de BOLITA AI MOBILE 2.1.
+- Se habilitó JavaScript, almacenamiento local y selector de archivos para importar CSV.
+- Los datos se guardan localmente dentro del almacenamiento WebView del teléfono.
+- La importación automática desde Lottery Logs puede seguir limitada por CORS; envolver la web en APK no elimina esa restricción.
+- Esta es una compilación de prueba (debug), no una APK firmada para publicar.
