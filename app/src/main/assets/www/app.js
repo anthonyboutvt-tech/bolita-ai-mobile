@@ -19,13 +19,53 @@ function showConnectionDialog(online){
   :"No se detecta conexión a Internet. Puedes seguir usando el historial guardado; la importación web no estará disponible.";
  modal.hidden=false;
 }
-function updateConnectionState(showDialog=false){
- const online=navigator.onLine,status=$("#connectionStatus");
- status.classList.toggle("offline",!online);
- $("#connectionText").textContent=online?"ONLINE":"SIN CONEXIÓN";
- $("#connectionBanner").hidden=online;
- if(showDialog||lastOnlineState===null||online!==lastOnlineState)showConnectionDialog(online);
- lastOnlineState=online;
+async function updateConnectionState(showDialog = false) {
+    let online = false;
+
+    if (navigator.onLine) {
+        try {
+            const controller = new AbortController();
+
+            const timeout = setTimeout(() => {
+                controller.abort();
+            }, 5000);
+
+            await fetch(
+                "https://connectivitycheck.gstatic.com/generate_204",
+                {
+                    method: "GET",
+                    mode: "no-cors",
+                    cache: "no-store",
+                    signal: controller.signal
+                }
+            );
+
+            clearTimeout(timeout);
+            online = true;
+
+        } catch (error) {
+            online = false;
+        }
+    }
+
+    const status = $("#connectionStatus");
+
+    status.classList.toggle("offline", !online);
+
+    $("#connectionText").textContent =
+        online ? "ONLINE" : "SIN CONEXIÓN";
+
+    $("#connectionBanner").hidden = online;
+
+    if (
+        showDialog ||
+        lastOnlineState === null ||
+        online !== lastOnlineState
+    ) {
+        showConnectionDialog(online);
+    }
+
+    lastOnlineState = online;
 }
 $("#connectionModalClose").addEventListener("click",()=>$("#connectionModal").hidden=true);
 $("#connectionModal").addEventListener("click",e=>{if(e.target.id==="connectionModal")e.currentTarget.hidden=true});
@@ -127,3 +167,19 @@ $("#clearHistory").onclick=()=>{if(confirm("¿Seguro que quieres borrar TODO el 
 $("#settingsShortcut")?.addEventListener("click",()=>go("configuracion"));
 function refreshAll(){const a=analysis();$("#homeCount").textContent=`${history.length.toLocaleString("es")} RESULTADOS`;$("#historyCount").textContent=`${history.length} registros`;$("#settingsCount").textContent=`${history.length} registros`;renderStats(a);renderHistory();renderCharada()}
 refreshAll();renderLocalAnalysis();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+window.addEventListener("online", () => {
+    updateConnectionState();
+});
+
+window.addEventListener("offline", () => {
+    updateConnectionState();
+});
+
+// Comprobar conexión cada 15 segundos.
+setInterval(() => {
+    updateConnectionState();
+}, 15000);
+
+// Comprobar al iniciar la aplicación.
+updateConnectionState();
