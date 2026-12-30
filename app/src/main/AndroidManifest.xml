@@ -4,8 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:label="Bolita Movile"
         android:allowBackup="true"
-        android:label="BOLITA AI"
+        android:label="Bolita Movile"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
 
