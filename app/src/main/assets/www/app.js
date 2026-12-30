@@ -75,7 +75,7 @@ function showConnectionDialog(online) {
         online ? "Con conexión" : "Sin conexión";
 
     $("#connectionModalText").textContent = online
-        ? "BOLITA AI detecta conexión a Internet. La consulta de cada fuente de sorteos se verifica por separado."
+        ? "BOLITA MOVILE detecta conexión a Internet. La consulta de cada fuente de sorteos se verifica por separado."
         : "No se detecta conexión a Internet. Puedes seguir usando el historial guardado; la importación web no estará disponible.";
 
     modal.hidden = false;
@@ -1747,7 +1747,7 @@ function makeReport() {
     const data = analysis();
 
     let output =
-        "BOLITA AI MOBILE - INFORME LOCAL\n" +
+        "BOLITA MOVILE - INFORME LOCAL\n" +
         "=".repeat(55) +
         "\n";
 
