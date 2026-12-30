@@ -331,19 +331,16 @@ async function initializeLocalData() {
         } else {
             history = load(KEY_HISTORY, []);
         }
-        if (localStorage.getItem(KEY_CHARADA) === null) {
-            const rows = parseCSV(await readBundledCSV("charada.csv"));
-            const initialCharada = {};
-            for (const row of rows) {
-                const number = Number(row.numero);
-                const meaning = String(row.significado || "").trim();
-                if (Number.isInteger(number) && number >= 0 && number <= 99 && meaning) initialCharada[pad(number)] = meaning;
-            }
-            charada = initialCharada;
-            localStorage.setItem(KEY_CHARADA, JSON.stringify(charada));
-        } else {
-            charada = load(KEY_CHARADA, {});
+        const rows = parseCSV(await readBundledCSV("charada.csv"));
+        const initialCharada = {};
+        for (const row of rows) {
+            const number = Number(row.numero);
+            const meaning = String(row.significado || "").trim();
+            if (Number.isInteger(number) && number >= 0 && number <= 99 && meaning) initialCharada[pad(number)] = meaning;
         }
+        const savedCharada = load(KEY_CHARADA, {});
+        charada = { ...initialCharada, ...savedCharada };
+        localStorage.setItem(KEY_CHARADA, JSON.stringify(charada));
     } catch (error) {
         console.error("No se pudieron cargar los CSV iniciales:", error);
         history = load(KEY_HISTORY, []);
