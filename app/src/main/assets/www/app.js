@@ -313,6 +313,46 @@ function parseCSV(text) {
     );
 }
 
+async function readBundledCSV(name) {
+    if (window.BolitaAssets && typeof window.BolitaAssets.readCsv === "function") {
+        const content = window.BolitaAssets.readCsv(name);
+        if (content) return content;
+    }
+    const response = await fetch("./data/" + name);
+    if (!response.ok) throw Error("No se pudo cargar " + name);
+    return await response.text();
+}
+
+async function initializeLocalData() {
+    try {
+        if (localStorage.getItem(KEY_HISTORY) === null) {
+            history = parseCSV(await readBundledCSV("resultados.csv")).map(normalizeRow);
+            localStorage.setItem(KEY_HISTORY, JSON.stringify(history));
+        } else {
+            history = load(KEY_HISTORY, []);
+        }
+        if (localStorage.getItem(KEY_CHARADA) === null) {
+            const rows = parseCSV(await readBundledCSV("charada.csv"));
+            const initialCharada = {};
+            for (const row of rows) {
+                const number = Number(row.numero);
+                const meaning = String(row.significado || "").trim();
+                if (Number.isInteger(number) && number >= 0 && number <= 99 && meaning) initialCharada[pad(number)] = meaning;
+            }
+            charada = initialCharada;
+            localStorage.setItem(KEY_CHARADA, JSON.stringify(charada));
+        } else {
+            charada = load(KEY_CHARADA, {});
+        }
+    } catch (error) {
+        console.error("No se pudieron cargar los CSV iniciales:", error);
+        history = load(KEY_HISTORY, []);
+        charada = load(KEY_CHARADA, {});
+    }
+    refreshAll();
+    renderLocalAnalysis();
+}
+
 function download(name, content, type = "text/plain;charset=utf-8") {
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
@@ -1919,9 +1959,7 @@ function refreshAll() {
    INICIO DE BOLITA AI
    ========================================================= */
 
-refreshAll();
-
-renderLocalAnalysis();
+initializeLocalData();
 
 updateConnectionState(true);
 
