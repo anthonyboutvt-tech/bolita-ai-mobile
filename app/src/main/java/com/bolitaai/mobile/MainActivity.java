@@ -7,11 +7,30 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+    private class BundledCsvReader {
+        @JavascriptInterface
+        public String readCsv(String name) {
+            if (!"resultados.csv".equals(name) && !"charada.csv".equals(name)) return "";
+            try (InputStream input = getAssets().open("www/data/" + name);
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                return output.toString(StandardCharsets.UTF_8.name());
+            } catch (Exception error) {
+                return "";
+            }
+        }
+    }
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_PICKER_REQUEST = 1001;
@@ -30,6 +49,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setDatabaseEnabled(true);
 
+        webView.addJavascriptInterface(new BundledCsvReader(), "BolitaAssets");
         webView.setWebViewClient(new WebViewClient());
 
         webView.setWebChromeClient(new WebChromeClient() {
