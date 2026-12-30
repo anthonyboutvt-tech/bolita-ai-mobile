@@ -1,9 +1,9 @@
 {
-  "name": "BOLITA AI MOBILE",
-  "short_name": "BOLITA AI",
+  "name": "BOLITA MOVILE",
+  "short_name": "BOLITA MOVILE",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#101827",
-  "theme_color": "#101827",
+  "background_color": "#061a3a",
+  "theme_color": "#061a3a",
   "lang": "es"
 }
