@@ -1331,6 +1331,91 @@ async function tryWebImport(states, feedback = "#webMessage") {
     }
 }
 
+
+/* =========================================================
+   ÚLTIMOS TIROS POR ESTADO
+   ========================================================= */
+
+let latestSelectedState = "Florida";
+
+function renderLatestDraws() {
+    const target = $("#latestResults");
+    if (!target) return;
+    const rows = sortedRows(history.filter(row => {
+        const origin = String(row.origen || "").toLowerCase();
+        const state = latestSelectedState.toLowerCase();
+        return origin.startsWith(state) ||
+            (state === "new york" && origin.startsWith("nueva york"));
+    })).reverse();
+
+    if (!rows.length) {
+        target.innerHTML = '<div class="panel"><div class="empty"><b>No hay tiros guardados</b>Actualiza desde Internet para consultar los resultados recientes de este estado.</div></div>';
+        return;
+    }
+
+    const latestDate = rows[0].fecha;
+    const latestDayRows = rows.filter(row => row.fecha === latestDate);
+    const grouped = {};
+    latestDayRows.forEach(row => {
+        const origin = row.origen || "Sorteo";
+        (grouped[origin] ??= []).push(row);
+    });
+
+    const older = rows.filter(row => row.fecha !== latestDate).slice(0, 18);
+    target.innerHTML = `
+      <div class="latest-date-heading">
+        <span>ÚLTIMA FECHA DISPONIBLE</span>
+        <b>${esc(latestDate)}</b>
+      </div>
+      ${Object.entries(grouped).map(([origin, draws]) => `
+        <div class="panel latest-draw-card">
+          <div class="panel-head"><h3>${esc(origin)}</h3><span class="pill">ÚLTIMO TIRO</span></div>
+          <div class="latest-balls">
+            ${draws.map(row => `
+              <div class="latest-ball-wrap">
+                <span class="latest-ball">${esc(row.numero)}</span>
+                <small>${esc(row.origen.split(" ").slice(-1)[0] || "Resultado")}</small>
+                ${row.resultado_original ? `<small>Original: ${esc(row.resultado_original)}</small>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("")}
+      <div class="panel">
+        <div class="panel-head"><h3>Últimas tiradas anteriores</h3><span class="muted tiny">HISTORIAL LOCAL</span></div>
+        ${older.length ? older.map(row => `
+          <div class="result-item">
+            <div class="result-meta"><b>${esc(row.origen)}</b><small>${esc(row.fecha)}</small></div>
+            <span class="ball">${esc(row.numero)}</span>
+            ${row.resultado_original ? `<span class="result-value">${esc(row.resultado_original)}</span>` : ""}
+          </div>
+        `).join("") : '<div class="empty">No hay fechas anteriores guardadas.</div>'}
+      </div>
+    `;
+}
+
+$("[data-latest-state]").forEach(button => {
+    button.addEventListener("click", () => {
+        latestSelectedState = button.dataset.latestState;
+        $("[data-latest-state]").forEach(tab =>
+            tab.classList.toggle("active", tab === button)
+        );
+        renderLatestDraws();
+    });
+});
+
+$("#latestRefresh").onclick = async () => {
+    const box = $("#latestMessage");
+    const button = $("#latestRefresh");
+    button.disabled = true;
+    box.className = "feedback";
+    box.textContent = "Consultando Lottery Logs…";
+    await tryWebImport([latestSelectedState], "#latestMessage");
+    renderLatestDraws();
+    button.disabled = false;
+};
+
+
 /* =========================================================
    NAVEGACIÓN
    ========================================================= */
@@ -1341,6 +1426,7 @@ function refreshActive() {
     if (id === "analisis") renderLocalAnalysis();
     if (id === "fuertes") renderRanking();
     if (id === "decenas") renderTens();
+    if (id === "ultimos") renderLatestDraws();
 }
 
 function go(id) {
@@ -1908,6 +1994,10 @@ function refreshAll() {
     renderStats(data);
     renderHistory();
     renderCharada();
+
+    if ($("#ultimos")?.classList.contains("active")) {
+        renderLatestDraws();
+    }
 
     if ($("#decenas")?.classList.contains("active")) {
         renderTens();
