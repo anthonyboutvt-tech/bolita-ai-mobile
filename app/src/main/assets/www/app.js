@@ -1136,63 +1136,50 @@ function parseDrawings(state, text) {
             : ["Numbers", "Win 4"];
 
     const found = [];
-
     const months = {
-        january: 1,
-        february: 2,
-        march: 3,
-        april: 4,
-        may: 5,
-        june: 6,
-        july: 7,
-        august: 8,
-        september: 9,
-        october: 10,
-        november: 11,
-        december: 12
+        jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+        apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+        aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+        oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
     };
 
     const lines = String(text || "")
-        .replace(/<script[\s\S]*?<\/script>/gi, "")
-        .replace(/<style[\s\S]*?<\/style>/gi, "")
-        .replace(/<[^>]+>/g, "\n")
+        .replace(/<script[\\s\\S]*?<\\/script>/gi, "")
+        .replace(/<style[\\s\\S]*?<\\/style>/gi, "")
+        .replace(/<[^>]+>/g, "\\n")
         .replace(/&nbsp;/gi, " ")
         .replace(/&amp;/gi, "&")
-        .split(/\r?\n/);
+        .split(/\\r?\\n/);
 
     let currentGame = "";
     let currentMonth = null;
     let currentYear = new Date().getFullYear();
 
     function extractDate(value) {
-        const match = value.match(
-            /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)?\s*([A-Za-z]+)\s+(\d{1,2}),?\s*(\d{4})?/i
+        const match = String(value).match(
+            /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s+([A-Za-z]+)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?/i
+        ) || String(value).match(
+            /^([A-Za-z]+)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?$/i
         );
 
         if (!match) return null;
-
         const month = months[match[1].toLowerCase()];
         const day = Number(match[2]);
         const year = match[3] ? Number(match[3]) : currentYear;
-
         if (!month || day < 1 || day > 31) return null;
 
+        const date = new Date(Date.UTC(year, month - 1, day));
+        if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
         return `${year}-${pad(month)}-${pad(day)}`;
     }
 
     for (const rawLine of lines) {
         const line = rawLine.trim();
-
         if (!line) continue;
 
-        const cleanLine = line.replace(/[#*_`\[\]]/g, "");
-
+        const cleanLine = line.replace(/[#*_\`\[\]]/g, "");
         for (const game of games) {
-            const pattern = new RegExp(
-                `\\b${game.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
-                "i"
-            );
-
+            const pattern = new RegExp(`\\\\b${game.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\\\b`, "i");
             if (pattern.test(cleanLine)) {
                 currentGame = game;
                 break;
@@ -1200,54 +1187,34 @@ function parseDrawings(state, text) {
         }
 
         const monthHeader = cleanLine.match(
-            /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/i
+            /\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{4})\\b/i
         );
-
         if (monthHeader) {
             currentMonth = months[monthHeader[1].toLowerCase()];
             currentYear = Number(monthHeader[2]);
         }
 
         if (!line.includes("|") || !currentGame) continue;
-
-        const cells = line
-            .split("|")
-            .map(cell => cell.trim())
-            .filter(Boolean);
-
-        if (!cells.length) continue;
-
+        const cells = line.split("|").map(cell => cell.trim());
+        if (!cells.length || cells.every(cell => !cell)) continue;
         if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
-
-        if (cells.some(cell => /^date$/i.test(cell))) continue;
+        if (cells.some(cell => /^\\s*date\\s*$/i.test(cell))) continue;
 
         const dateIndex = cells.findIndex(cell =>
-            /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)?\s*[A-Za-z]+\s+\d{1,2}(?:,?\s+\d{4})?$/i.test(cell)
+            /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s+)?[A-Za-z]+\\s+\\d{1,2}(?:,?\\s+\\d{4})?$/i.test(cell)
         );
-
         if (dateIndex < 0) continue;
 
         const date = extractDate(cells[dateIndex]);
-
         if (!date) continue;
 
         const periods = ["Midday", "Evening", "Night"];
+        for (let i = dateIndex + 1; i < cells.length; i++) {
+            const resultMatch = cells[i].match(/\\b(\\d{3,4})\\b/);
+            if (!resultMatch) continue;
 
-        for (let i = 0; i < cells.length; i++) {
-            if (i === dateIndex) continue;
-
-            const match = cells[i].match(/^\s*(\d{3,4})\b/);
-
-            if (!match) continue;
-
-            const original = match[1];
-
-            let period = periods[i - dateIndex - 1];
-
-            if (!period) {
-                period = i === 1 ? "Midday" : "Evening";
-            }
-
+            const original = resultMatch[1];
+            const period = periods[i - dateIndex - 1] || "Evening";
             found.push({
                 fecha: date,
                 numero: original.slice(-2),
@@ -1259,7 +1226,6 @@ function parseDrawings(state, text) {
 
     return found;
 }
-
 async function tryWebImport(states, feedback = "#webMessage") {
     const box = $(feedback);
 
@@ -1305,7 +1271,8 @@ async function tryWebImport(states, feedback = "#webMessage") {
                     cache: "no-store",
                     signal: controller.signal,
                     headers: {
-                        "Accept": "text/plain"
+                        "Accept": "text/plain",
+                        "X-Return-Format": "markdown"
                     }
                 });
             } finally {
@@ -1318,6 +1285,9 @@ async function tryWebImport(states, feedback = "#webMessage") {
 
             const page = await response.text();
             const rows = parseDrawings(state, page);
+            if (!rows.length) {
+                console.warn("Formato de Lottery Logs no reconocido para " + state, page.slice(0, 1200));
+            }
 
             if (!rows.length) {
                 errors.push(
