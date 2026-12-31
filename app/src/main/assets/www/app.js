@@ -1144,12 +1144,12 @@ function parseDrawings(state, text) {
     };
 
     const lines = String(text || "")
-        .replace(/<script[\\s\\S]*?<\\/script>/gi, "")
-        .replace(/<style[\\s\\S]*?<\\/style>/gi, "")
-        .replace(/<[^>]+>/g, "\\n")
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, "\n")
         .replace(/&nbsp;/gi, " ")
         .replace(/&amp;/gi, "&")
-        .split(/\\r?\\n/);
+        .split(/\r?\n/);
 
     let currentGame = "";
     let currentMonth = null;
@@ -1157,9 +1157,9 @@ function parseDrawings(state, text) {
 
     function extractDate(value) {
         const match = String(value).match(
-            /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s+([A-Za-z]+)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?/i
+            /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Za-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?/i
         ) || String(value).match(
-            /^([A-Za-z]+)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?$/i
+            /^([A-Za-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?$/i
         );
 
         if (!match) return null;
@@ -1179,7 +1179,7 @@ function parseDrawings(state, text) {
 
         const cleanLine = line.replace(/[#*_\`\[\]]/g, "");
         for (const game of games) {
-            const pattern = new RegExp(`\\\\b${game.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\\\b`, "i");
+            const pattern = new RegExp(`\\b${game.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
             if (pattern.test(cleanLine)) {
                 currentGame = game;
                 break;
@@ -1187,7 +1187,7 @@ function parseDrawings(state, text) {
         }
 
         const monthHeader = cleanLine.match(
-            /\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{4})\\b/i
+            /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/i
         );
         if (monthHeader) {
             currentMonth = months[monthHeader[1].toLowerCase()];
@@ -1198,10 +1198,10 @@ function parseDrawings(state, text) {
         const cells = line.split("|").map(cell => cell.trim());
         if (!cells.length || cells.every(cell => !cell)) continue;
         if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
-        if (cells.some(cell => /^\\s*date\\s*$/i.test(cell))) continue;
+        if (cells.some(cell => /^\s*date\s*$/i.test(cell))) continue;
 
         const dateIndex = cells.findIndex(cell =>
-            /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\s+)?[A-Za-z]+\\s+\\d{1,2}(?:,?\\s+\\d{4})?$/i.test(cell)
+            /^(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+)?[A-Za-z]+\s+\d{1,2}(?:,?\s+\d{4})?$/i.test(cell)
         );
         if (dateIndex < 0) continue;
 
@@ -1210,7 +1210,7 @@ function parseDrawings(state, text) {
 
         const periods = ["Midday", "Evening", "Night"];
         for (let i = dateIndex + 1; i < cells.length; i++) {
-            const resultMatch = cells[i].match(/\\b(\\d{3,4})\\b/);
+            const resultMatch = cells[i].match(/\b(\d{3,4})\b/);
             if (!resultMatch) continue;
 
             const original = resultMatch[1];
