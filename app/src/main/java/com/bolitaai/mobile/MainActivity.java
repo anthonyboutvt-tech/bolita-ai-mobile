@@ -47,6 +47,8 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
+        // Permite que la app cargada desde android_asset consulte el proxy HTTPS.
+        settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setDatabaseEnabled(true);
 
         webView.addJavascriptInterface(new BundledCsvReader(), "BolitaAssets");
