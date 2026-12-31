@@ -16,16 +16,3 @@ main{padding:22px 18px 28px}.screen{display:none;animation:fade .18s ease}.scree
 .connection-modal h2{font-size:17px;margin:0 0 9px}
 .connection-modal p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 18px}
 @media(max-width:370px){.topbar{padding:0 11px}.brand{gap:7px}.brand small{font-size:7px}.connection-status{font-size:7px;margin-right:6px}}
-
-/* Pantalla de últimos tiros: tarjetas compactas inspiradas en apps de resultados */
-.latest-state-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.latest-tab{border:1px solid #31557d;border-radius:10px;background:#132f54;color:#b8cce4;padding:10px 5px;font-size:10px;font-weight:800}
-.latest-tab.active{background:linear-gradient(135deg,#087cff,#00b9ef);border-color:#37b9ff;color:#fff;box-shadow:0 4px 14px #087cff44}
-.latest-date-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0 0 10px;border-radius:12px;background:#123765;border:1px solid #2a5e96}
-.latest-date-heading span{font-size:8px;letter-spacing:1px;color:#a9c6e7;font-weight:800}
-.latest-date-heading b{font-size:12px;color:#fff}
-.latest-draw-card{background:linear-gradient(145deg,#10366b,#0b2548)}
-.latest-balls{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-start}
-.latest-ball-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:66px}
-.latest-ball{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fff 0,#d8edff 18%,#54aaff 58%,#0752a4 100%);border:2px solid #b9e2ff;color:#07376d;font-size:21px;font-weight:950;text-shadow:0 1px 0 #fff;box-shadow:0 5px 14px #0005,inset 0 2px 5px #fff9}
-.latest-ball-wrap small{font-size:8px;color:#a9c5e4;text-align:center}
